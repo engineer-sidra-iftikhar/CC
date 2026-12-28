@@ -1,0 +1,44 @@
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Certificate
+  ansible.builtin.import_role:
+    name: certificate
+
+- name: Error page folder
+  ansible.builtin.file:
+    path: /var/www/gateway
+    state: directory
+    mode: "0755"
+
+- name: Error page
+  ansible.builtin.copy:
+    src: backend-error.html
+    dest: /var/www/gateway/backend-error.html
+    mode: "0644"
+
+- name: Gateway config
+  ansible.builtin.template:
+    src: gateway.conf.j2
+    dest: /etc/nginx/conf.d/gateway.conf
+    mode: "0644"
+  notify: reload gateway
+
+- name: Remove default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload gateway
+
+- name: Validate config
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Enable nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

@@ -1,0 +1,25 @@
+- name: Install nginx and PHP-FPM
+  ansible.builtin.apt:
+    name: [nginx, php8.3-fpm]
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: PHP page
+  ansible.builtin.copy:
+    src: index.php
+    dest: /var/www/html/index.php
+    mode: "0644"
+
+- name: PHP site config
+  ansible.builtin.copy:
+    src: php-site.conf
+    dest: /etc/nginx/sites-available/default
+    mode: "0644"
+  notify: reload php nginx
+
+- name: Enable services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [php8.3-fpm, nginx]

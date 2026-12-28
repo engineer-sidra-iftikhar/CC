@@ -1,0 +1,25 @@
+- name: Wait for servers
+  hosts: all
+  gather_facts: false
+  tasks:
+    - ansible.builtin.wait_for_connection:
+        timeout: 300
+    - ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: false
+
+- hosts: role_static
+  become: true
+  roles: [static_app]
+
+- hosts: role_apache
+  become: true
+  roles: [apache_app]
+
+- hosts: role_php
+  become: true
+  roles: [php_app]
+
+- hosts: role_gateway
+  become: true
+  roles: [gateway]

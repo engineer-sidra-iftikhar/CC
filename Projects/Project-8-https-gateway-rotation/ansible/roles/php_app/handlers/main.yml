@@ -1,0 +1,10 @@
+- name: Check php nginx config
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: reload php nginx
+
+- name: Reload php nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  listen: reload php nginx

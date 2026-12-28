@@ -1,0 +1,15 @@
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Static page
+  ansible.builtin.copy:
+    dest: /var/www/html/index.html
+    content: "<h1>Static site</h1><p>role=static version=1.0</p>\n"
+    mode: "0644"
+
+- name: Enable nginx
+  ansible.builtin.service:
+
